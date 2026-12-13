@@ -10,8 +10,8 @@ shows the shelf as an interactive picture: each book is outlined, a click opens 
 
 | Path | What it is |
 |---|---|
-| `app/`, `web/` | The web app (FastAPI back end, plain JS front end) |
-| `tools/`, `tests/` | The study tools and 100 automated tests |
+| `src/app/`, `src/web/` | The web app (FastAPI back end, plain JS front end) |
+| `src/tools/`, `tests/` | The study tools and 100 automated tests |
 | `notebooks/shelf_scanner_colab.ipynb` | The Colab notebook: cells 1 to 5 run the app, cells 6 onward run the study. In Colab, cell 2 asks for this whole zip. |
 | `paper/` | The paper in IEEE conference format (PDF) and its LaTeX source (upload `.tex`, `IEEEtran.cls` and `app.png` to Overleaf) |
 | `LICENSE`, `CITATION.cff` | MIT licence for this project's code (models, data and fonts keep their own terms); how to cite it |
@@ -27,6 +27,10 @@ The study's data and results are not in this folder: they live in Google Drive u
 1. Runtime, Change runtime type, T4 GPU. Add your Hugging Face token as the Colab secret `HF_TOKEN` (with access to facebook/sam3).
 2. File, Upload notebook: `notebooks/shelf_scanner_colab.ipynb`. Run cells 1 to 4; cell 2 asks for this zip.
 3. Optional: cells 6 and 7 for the study's Strictness setting and the library catalogue. Then run cell 5 and open its link.
+
+## Running the tools
+
+The code lives in `src/`. `./run.sh` and the tests set the path for you. For `python -m tools...` commands, run them from the repo root with `PYTHONPATH=src` (on Windows PowerShell: `$env:PYTHONPATH="src"`).
 
 ## Run it locally (CPU)
 

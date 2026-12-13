@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _env(name: str, default: str | None = None) -> str | None:
@@ -18,7 +18,7 @@ def _env(name: str, default: str | None = None) -> str | None:
 class Settings:
     # Storage and static files
     data_dir: Path = ROOT / "data"
-    web_dir: Path = ROOT / "web"
+    web_dir: Path = ROOT / "src" / "web"
     samples_dir: Path = ROOT / "samples"
 
     # Pipeline backends

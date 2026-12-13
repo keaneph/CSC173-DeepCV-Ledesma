@@ -1,6 +1,7 @@
 """tools.report: every reported number is recomputed from the saved runs, and the figures render."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -71,7 +72,8 @@ def test_cli_end_to_end(tmp_path):
                                         for i in range(21)]}
     (runs / "seg_sam3_test.json").write_text(json.dumps({"photos": polys}))
     r = subprocess.run([sys.executable, "-m", "tools.report", str(runs), "--labels", str(labels)],
-                       cwd=ROOT, capture_output=True, text=True)
+                       cwd=ROOT, capture_output=True, text=True,
+                       env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
     assert r.returncode == 0, r.stderr
     out = runs / "report"
     nums = json.loads((out / "numbers.json").read_text())
