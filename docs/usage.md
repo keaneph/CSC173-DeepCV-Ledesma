@@ -12,7 +12,7 @@ shows the shelf as an interactive picture: each book is outlined, a click opens 
 |---|---|
 | `src/app/`, `src/web/` | The web app (FastAPI back end, plain JS front end) |
 | `src/tools/`, `tests/` | The study tools and 94 automated tests |
-| `notebooks/shelf_scanner_colab.ipynb` | The Colab notebook: cells 1 to 5 run the app, cells 6 onward run the study. In Colab, cell 2 asks for this whole zip. |
+| `notebooks/shelf_scanner_colab.ipynb` | The Colab notebook: cells 1 to 5 run the app, cells 6 onward run the study. In Colab, cell 2 clones this repository. |
 | `paper/` | The paper in IEEE conference format (PDF) and its LaTeX source (upload `.tex`, `IEEEtran.cls` and `detail.png` to Overleaf) |
 | `LICENSE`, `CITATION.cff` | MIT licence for this project's code (models, data and fonts keep their own terms); how to cite it |
 | `docs/` | This guide, the proposal and the progress report |
@@ -25,7 +25,7 @@ The study's data and results are not in this folder: they live in Google Drive u
 ## Run it on Colab (GPU)
 
 1. Runtime, Change runtime type, T4 GPU. Add your Hugging Face token as the Colab secret `HF_TOKEN` (with access to facebook/sam3).
-2. File, Upload notebook: `notebooks/shelf_scanner_colab.ipynb`. Run cells 1 to 4; cell 2 asks for this zip.
+2. File, Upload notebook: `notebooks/shelf_scanner_colab.ipynb`. Run cells 1 to 4; cell 2 clones this repository from GitHub.
 3. Optional: cells 6 and 7 for the study's Strictness setting and the library catalogue. Then run cell 5 and open its link.
 
 ## Running the tools
