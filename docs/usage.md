@@ -11,7 +11,7 @@ shows the shelf as an interactive picture: each book is outlined, a click opens 
 | Path | What it is |
 |---|---|
 | `src/app/`, `src/web/` | The web app (FastAPI back end, plain JS front end) |
-| `src/tools/`, `tests/` | The study tools and 94 automated tests |
+| `src/tools/`, `tests/` | The study tools and 103 automated tests (10 of them need PyTorch and are skipped without it) |
 | `notebooks/shelf_scanner_colab.ipynb` | The Colab notebook: cells 1 to 5 run the app, cells 6 onward run the study. In Colab, cell 2 clones this repository. |
 | `paper/` | The paper in IEEE conference format (PDF) and its LaTeX source (upload `.tex`, `IEEEtran.cls` and `detail.png` to Overleaf) |
 | `LICENSE`, `CITATION.cff` | MIT licence for this project's code (models, data and fonts keep their own terms); how to cite it |
