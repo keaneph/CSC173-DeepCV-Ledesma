@@ -1,6 +1,6 @@
 # Shelf Scanner (books)
 
-![A shelf being scanned: the lamp passes over the spines and each book locks in as it is identified](docs/scan.gif)
+![A shelf being scanned: the lamp passes over the spines and each book locks in as it is identified](../demo/scan.gif)
 
 Upload a photo of a bookshelf. The app finds each spine, reads it, identifies the book, and
 shows the shelf as an interactive picture: each book is outlined, a click opens the details,
@@ -12,10 +12,12 @@ shows the shelf as an interactive picture: each book is outlined, a click opens 
 |---|---|
 | `app/`, `web/` | The web app (FastAPI back end, plain JS front end) |
 | `tools/`, `tests/` | The study tools and 100 automated tests |
-| `colab/shelf_scanner_colab.ipynb` | The Colab notebook: cells 1 to 5 run the app, cells 6 onward run the study. In Colab, cell 2 asks for this whole zip. |
+| `notebooks/shelf_scanner_colab.ipynb` | The Colab notebook: cells 1 to 5 run the app, cells 6 onward run the study. In Colab, cell 2 asks for this whole zip. |
 | `paper/` | The paper in IEEE conference format (PDF) and its LaTeX source (upload `.tex`, `IEEEtran.cls` and `app.png` to Overleaf) |
 | `LICENSE`, `CITATION.cff` | MIT licence for this project's code (models, data and fonts keep their own terms); how to cite it |
-| `docs/` | The proposal, the progress report and a short recording of the live scan |
+| `docs/` | This guide, the proposal and the progress report |
+| `demo/`, `images/`, `results/`, `samples/` | The scan recordings, figures, saved result tables and the demo shelf photo |
+| `requirements/` | Extra requirements: `sam3.txt` (GPU segmenter) and `dev.txt` (tests and figures) |
 
 The study's data and results are not in this folder: they live in Google Drive under `MyDrive/shelf-study/`
 (the Library Dataset images and `runs/`, including the calibrated rules the app's Strictness setting loads).
@@ -23,7 +25,7 @@ The study's data and results are not in this folder: they live in Google Drive u
 ## Run it on Colab (GPU)
 
 1. Runtime, Change runtime type, T4 GPU. Add your Hugging Face token as the Colab secret `HF_TOKEN` (with access to facebook/sam3).
-2. File, Upload notebook: `colab/shelf_scanner_colab.ipynb`. Run cells 1 to 4; cell 2 asks for this zip.
+2. File, Upload notebook: `notebooks/shelf_scanner_colab.ipynb`. Run cells 1 to 4; cell 2 asks for this zip.
 3. Optional: cells 6 and 7 for the study's Strictness setting and the library catalogue. Then run cell 5 and open its link.
 
 ## Run it locally (CPU)
@@ -105,7 +107,7 @@ study used `cw-first`, chosen on dev photos); `both` reads every spine both ways
 
 The SAM 3 backend needs a CUDA GPU, PyTorch 2.7+ and access to the gated checkpoint:
 1. Request access to SAM 3 on its Hugging Face page and accept Meta's SAM License.
-2. Install PyTorch for your CUDA version (pytorch.org), then `pip install -r requirements-sam3.txt`.
+2. Install PyTorch for your CUDA version (pytorch.org), then `pip install -r requirements/sam3.txt`.
 3. `hf auth login`, then `SHELF_SEGMENTER=sam3 ./run.sh`.
 
 Tested on a Colab T4 with the `sam3` 0.1.4 package (the study's test runs and the speed test). The package does
@@ -129,7 +131,7 @@ that run it with the installed `transformers` on a tiny local model (`tests/test
 ## Tests and evaluation
 
 ```bash
-.venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest
+.venv/bin/pip install -r requirements/dev.txt && .venv/bin/pytest
 .venv/bin/python -m tools.evaluate --synthetic          # sanity check on generated shelves
 .venv/bin/python -m tools.evaluate my_labelled_photos/  # real numbers; see the docstring for the label format
 ```

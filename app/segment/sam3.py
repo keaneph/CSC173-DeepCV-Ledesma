@@ -58,7 +58,7 @@ class Sam3Segmenter:
             from sam3.model_builder import build_sam3_image_model
         except ImportError as e:  # pragma: no cover - environment dependent
             raise RuntimeError(
-                "The SAM 3 backend needs torch and sam3: pip install -r requirements-sam3.txt "
+                "The SAM 3 backend needs torch and sam3: pip install -r requirements/sam3.txt "
                 "(see README, 'GPU setup'). Or run with SHELF_SEGMENTER=classical."
             ) from e
         if not torch.cuda.is_available():  # pragma: no cover
