@@ -31,9 +31,8 @@ from tools.redecide import redecide
 from tools.stats import cluster_bootstrap, summarise, wrong_confident, zero_tap
 
 INK, MUTED, FAINT = "#161a18", "#5d6661", "#b8bfbb"
-# label placement (points) so the four markers, which sit close together, never overprint each other
-LABEL_OFFSET = {"Hand-set": (6, -11, "left"), "CRC 2%": (-6, 5, "right"),
-                "CRC 5%": (-6, 5, "right"), "CRC 10%": (6, -11, "left")}
+# one marker shape per rule, named in a legend: the four points sit close together, so text beside them overprints
+MARKER = {"Hand-set": "o", "CRC 2%": "s", "CRC 5%": "^", "CRC 10%": "D"}
 
 
 def load(path: Path) -> list[dict]:
@@ -113,14 +112,12 @@ def plot_curve(pts, marks: dict, path: Path) -> None:
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), dpi=200)
     for ax, col, label in ((axes[0], 1, "Zero-tap correct"), (axes[1], 2, "Wrong-confident rate")):
-        ax.plot(pts[:, 0] * 100, pts[:, col] * 100, color=INK, lw=1.4)
+        ax.plot(pts[:, 0] * 100, pts[:, col] * 100, color=INK, lw=1.4, zorder=2)
         for name, (cov, zt, wc) in marks.items():
             y = zt if col == 1 else wc
-            ax.plot(cov * 100, y * 100, "o", ms=4.5, color=INK if name.startswith("CRC") else MUTED,
-                    mfc="white" if name == "Hand-set" else (INK if name.startswith("CRC") else MUTED), zorder=3)
-            dx, dy, ha = LABEL_OFFSET.get(name, (5, 5, "left"))
-            ax.annotate(name, (cov * 100, y * 100), textcoords="offset points", xytext=(dx, dy), ha=ha,
-                        fontsize=6.5, color=MUTED)
+            hand = name == "Hand-set"
+            ax.plot(cov * 100, y * 100, MARKER.get(name, "o"), ms=5, color=MUTED if hand else INK,
+                    mfc="white" if hand else INK, mew=1.1, ls="none", zorder=3, label=name)
         ax.set_xlabel("Books accepted (%)", fontsize=8)
         ax.set_title(label + " (%)", fontsize=8.5, loc="left", color=INK)
         ax.tick_params(labelsize=7, colors=MUTED)
@@ -128,6 +125,8 @@ def plot_curve(pts, marks: dict, path: Path) -> None:
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
         ax.set_xlim(0, 100)
+    axes[0].legend(loc="lower right", fontsize=6.5, frameon=False, labelcolor=MUTED, handletextpad=0.4,
+                   borderaxespad=0.6)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -172,12 +171,21 @@ def failure_gallery(records: list[dict], labels: Path, seg_cache: Path, path: Pa
     pick = pool[:n]
     if not pick:
         return None
-    cols = 2
+    # Fixed layout in inches, so text never runs into a neighbour: each cell is a text block (what was read, what
+    # the book really is, each wrapped to two lines) with the crop underneath at its own aspect ratio.
+    import textwrap
+    cols, fig_w, cell_h, img_h, pad, line_h, width = 3, 7.0, 0.95, 0.5, 0.08, 0.085, 50
+    cell_w = fig_w / cols
     rowsn = (len(pick) + cols - 1) // cols
-    fig, axes = plt.subplots(rowsn, cols, figsize=(7.0, 1.0 * rowsn + 0.2), dpi=200)
-    for ax in np.ravel(axes):
-        ax.axis("off")
-    for ax, r in zip(np.ravel(axes), pick):
+    fig = plt.figure(figsize=(fig_w, cell_h * rowsn), dpi=200)
+
+    def wrapped(prefix: str, text: str) -> list[str]:
+        out = textwrap.wrap(f"{prefix}: {text}", width=width)
+        if len(out) > 2:
+            out = [out[0], out[1][: width - 1].rstrip() + "…"]
+        return out
+
+    for i, r in enumerate(pick):
         path_img, books = images[r["photo"]]
         img = cv2.imread(str(path_img))
         if img is None:
@@ -191,11 +199,19 @@ def failure_gallery(records: list[dict], labels: Path, seg_cache: Path, path: Pa
             continue
         if crop.shape[0] > crop.shape[1]:
             crop = cv2.rotate(crop, cv2.ROTATE_90_CLOCKWISE)
-        ax.imshow(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
-        short = lambda s: (s or "").strip()[:46] + ("…" if len((s or "").strip()) > 46 else "")  # noqa: E731
-        ax.set_title(f"read: {short(r.get('read')) or '(nothing)'}\ntrue: {short(r['true_title'])}",
-                     fontsize=5.5, loc="left", color=INK, pad=2)
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.01, hspace=0.5, wspace=0.05)
+        left = (i % cols) * cell_w + pad
+        top = cell_h * rowsn - (i // cols) * cell_h - 0.04
+        text = [(s, INK) for s in wrapped("read", (r.get("read") or "").strip() or "(nothing)")]
+        text += [(s, MUTED) for s in wrapped("true", (r["true_title"] or "").strip())]
+        for k, (line, color) in enumerate(text):
+            fig.text(left / fig_w, (top - k * line_h) / (cell_h * rowsn), line, fontsize=5.5, va="top", color=color)
+        h, w = crop.shape[:2]
+        dw = min(cell_w - 2 * pad, img_h * w / h)
+        dh = dw * h / w
+        ax = fig.add_axes([left / fig_w, (top - len(text) * line_h - 0.04 - dh) / (cell_h * rowsn),
+                           dw / fig_w, dh / (cell_h * rowsn)])
+        ax.imshow(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB), aspect="auto")
+        ax.axis("off")
     fig.savefig(path)
     plt.close(fig)
     return len(pick)
