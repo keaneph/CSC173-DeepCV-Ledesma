@@ -13,7 +13,7 @@ shows the shelf as an interactive picture: each book is outlined, a click opens 
 | `src/app/`, `src/web/` | The web app (FastAPI back end, plain JS front end) |
 | `src/tools/`, `tests/` | The study tools and 94 automated tests |
 | `notebooks/shelf_scanner_colab.ipynb` | The Colab notebook: cells 1 to 5 run the app, cells 6 onward run the study. In Colab, cell 2 asks for this whole zip. |
-| `paper/` | The paper in IEEE conference format (PDF) and its LaTeX source (upload `.tex`, `IEEEtran.cls` and `app.png` to Overleaf) |
+| `paper/` | The paper in IEEE conference format (PDF) and its LaTeX source (upload `.tex`, `IEEEtran.cls` and `detail.png` to Overleaf) |
 | `LICENSE`, `CITATION.cff` | MIT licence for this project's code (models, data and fonts keep their own terms); how to cite it |
 | `docs/` | This guide, the proposal and the progress report |
 | `demo/`, `images/`, `results/`, `samples/` | The scan recordings, figures, saved result tables and the demo shelf photo |
