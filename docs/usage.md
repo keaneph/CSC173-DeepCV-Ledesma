@@ -40,6 +40,13 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Python 3.
 SHELF_CONTACT_EMAIL=you@example.com ./run.sh   # real lookups on Open Library
 ```
 
+On Windows, `run.sh` does not work (it expects a `.venv/bin` folder). In PowerShell, after `pip install -r requirements.txt`:
+
+```powershell
+$env:SHELF_CATALOG="fake"; $env:PYTHONPATH="src"   # demo mode; leave SHELF_CATALOG unset for real lookups
+uvicorn app.main:app_factory --factory --port 8000
+```
+
 Open http://127.0.0.1:8000. In `--demo` mode press **Try the demo**. Otherwise upload a photo.
 Set `SHELF_CONTACT_EMAIL` for real use: Open Library allows 3 requests/second with a named
 User-Agent and 1/second without, and the app paces itself accordingly. Every answer is cached
@@ -111,8 +118,8 @@ study used `cw-first`, chosen on dev photos); `both` reads every spine both ways
 
 The SAM 3 backend needs a CUDA GPU, PyTorch 2.7+ and access to the gated checkpoint:
 1. Request access to SAM 3 on its Hugging Face page and accept Meta's SAM License.
-2. Install PyTorch for your CUDA version (pytorch.org), then `pip install -r requirements/sam3.txt`.
-3. `hf auth login`, then `SHELF_SEGMENTER=sam3 ./run.sh`.
+2. Install PyTorch for your CUDA version (pytorch.org), then `pip install -U transformers accelerate` (the Qwen3-VL reader) and `pip install -r requirements/sam3.txt`.
+3. `hf auth login`, then `SHELF_SEGMENTER=sam3 SHELF_READER=qwen ./run.sh`.
 
 Tested on a Colab T4 with the `sam3` 0.1.4 package (the study's test runs and the speed test). The package does
 not ship its tokenizer vocabulary, so the first run downloads it once from GitHub.
